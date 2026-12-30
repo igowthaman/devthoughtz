@@ -1,63 +1,73 @@
-# Astro Starter Kit: Blog
+# Dev Thoughtz
+
+Gowthaman's blog: posts about React, Vite, SEO and other web development problems. Built with [Astro](https://astro.build) as a static site.
+
+## Getting started
+
+Requires Node.js 22.23.4 or later.
 
 ```sh
-npm create astro@latest -- --template blog
+npm install
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+The site runs at `http://localhost:4321`.
 
-Features:
+| Command           | Action                                        |
+| :---------------- | :-------------------------------------------- |
+| `npm run dev`     | Start the dev server (drafts included)        |
+| `npm run build`   | Build the site to `./dist/` (drafts left out) |
+| `npm run preview` | Preview the built site locally                |
 
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and Open Graph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
+## Writing a post
 
-## 🚀 Project Structure
+Add a `.md` or `.mdx` file to `src/content/blog/`. The file name becomes the URL: `my-post.md` is served at `/post/my-post/`.
 
-Inside of your Astro project, you'll see the following folders and files:
+```md
+---
+title: 'My post'
+description: 'One or two sentences, shown on the home page card and in search results.'
+pubDate: '2026-04-13'
+readTime: '5 min read'
+tags: ['React', 'Vite']
+draft: true
+---
+
+Post content goes here.
+```
+
+| Field         | Required | Notes                                                   |
+| :------------ | :------- | :------------------------------------------------------ |
+| `title`       | Yes      |                                                         |
+| `description` | Yes      | Cut to four lines on the home page card                 |
+| `pubDate`     | Yes      | Posts are listed newest first                           |
+| `updatedDate` | No       | Shown on the post as "Last updated on"                  |
+| `readTime`    | No       | Written by hand, shown on the home page card            |
+| `tags`        | No       | Shown on the home page card                             |
+| `draft`       | No       | `true` hides the post from builds, the feed and sitemap |
+
+The fields are checked at build time against the schema in `src/content.config.ts`.
+
+## Project structure
 
 ```text
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
-├── README.md
-├── package.json
-└── tsconfig.json
+src/
+├── assets/fonts/        Atkinson font files
+├── components/          Header, footer, page metadata, date formatting
+├── content/blog/        Posts
+├── layouts/             Post page layout
+├── pages/
+│   ├── index.astro      Home page with the post grid
+│   ├── post/            Post pages
+│   └── rss.xml.js       RSS feed
+├── styles/global.css    Global styles, including font sizes
+├── consts.ts            Site title and description
+├── content.config.ts    Post fields
+└── posts.ts             Loads and sorts posts, filters out drafts
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+The site URL, used for canonical links, the sitemap and the RSS feed, is set by `site` in `astro.config.mjs`.
 
 ## Credit
 
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+Based on Astro's blog starter template, whose styling comes from [Bear Blog](https://github.com/HermanMartinus/bearblog/).
