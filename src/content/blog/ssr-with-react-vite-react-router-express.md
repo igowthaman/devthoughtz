@@ -1,6 +1,6 @@
 ---
-title: 'SSR with React, Vite, React Router, Express'
-description: 'Implementing Server-Side Rendering (SSR) with React, Vite, React Router, and Express can significantly enhance the performance and SEO of your web application. In this guide, we will walk through the steps to set up SSR using these technologies, providing you with a robust foundation for building high-performance React applications.'
+title: 'Building Custom SSR with React, Vite and Express'
+description: 'Adding server-side rendering to an existing React app without a framework, using an Express server, React Router for routes and Redux for data.'
 pubDate: '2026-04-27'
 readTime: '5 min read'
 tags: ['React', 'Vite', 'SSR', 'Frontend', 'Architecture', 'SEO', 'Express']

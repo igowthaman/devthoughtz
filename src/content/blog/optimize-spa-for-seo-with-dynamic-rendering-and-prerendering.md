@@ -1,6 +1,6 @@
 ---
-title: 'Optimize SPA for SEO with Dynamic Rendering and Prerendering'
-description: 'Single Page Applications (SPAs) provide a seamless user experience, but they often leave search engines in the dark. In this guide, we explore how to bridge the gap between high-performance JavaScript frameworks and SEO visibility using Dynamic Rendering and Prerendering—ensuring your content is discovered, indexed, and ranked'
+title: 'Fixing SEO on a React SPA Without Migrating to Next.js'
+description: 'Our React SPA was hard for search engines to index, and moving to Next.js was too much work. So we served bots prerendered pages from S3 instead.'
 pubDate: '2026-01-16'
 readTime: '8 min read'
 tags: ['SEO', 'SPA', 'AWS', 'Frontend', 'Architecture']

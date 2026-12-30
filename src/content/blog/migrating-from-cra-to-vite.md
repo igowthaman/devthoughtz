@@ -1,6 +1,6 @@
 ---
-title: 'Migrating from CRA to Vite'
-description: 'In this post, I share my experience migrating a project from Create React App (CRA) to Vite. I discuss the steps I took, the challenges I faced, and the benefits I gained from making the switch.'
+title: 'Migrating from CRA to Vite: Steps and What Broke'
+description: 'Create React App is deprecated, so I moved a project to Vite. Here are the steps, plus fixes for what broke: JSX in .js files, env variables and global.'
 pubDate: '2026-04-13'
 readTime: '5 min read'
 tags: ['React', 'Vite', 'CRA', 'Frontend', 'Performance', 'Architecture']
