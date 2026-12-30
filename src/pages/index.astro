@@ -15,7 +15,7 @@ const posts = await getPosts();
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
 			main {
-				width: 1080px;
+				width: 1116px;
 			}
 			.grid {
 				display: grid;
@@ -32,21 +32,21 @@ const posts = await getPosts();
 				box-sizing: border-box;
 				height: 100%;
 				padding: 1.5rem;
-				border: 1px solid rgb(var(--gray-light));
+				border: 1px solid var(--line);
 				border-radius: 12px;
 				background: #fff;
-				color: rgb(var(--gray-dark));
+				color: var(--text);
 				text-decoration: none;
 				transition: 0.2s ease;
 			}
 			.card:hover,
 			.card:focus-visible {
-				border-color: var(--accent);
-				box-shadow: 0 4px 16px rgba(var(--gray), 20%);
+				border-color: var(--ink);
+				box-shadow: 0 4px 16px rgb(0 0 0 / 10%);
 			}
 			.meta {
 				margin: 0;
-				color: rgb(var(--gray));
+				color: var(--muted);
 				font-size: 0.8em;
 			}
 			.title {
@@ -74,7 +74,7 @@ const posts = await getPosts();
 			.tags li {
 				padding: 0.1rem 0.6rem;
 				border-radius: 999px;
-				background: rgb(var(--gray-light));
+				background: var(--line);
 				font-size: 0.7em;
 			}
 		</style>

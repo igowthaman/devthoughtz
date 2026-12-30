@@ -15,20 +15,18 @@ const { title, description, pubDate, updatedDate } = Astro.props;
 		<BaseHead title={title} description={description} />
 		<style>
 			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
+				padding-inline: 0;
 			}
 			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
+				/* 720px of text plus the side padding */
+				max-width: calc(720px + 2em);
 				margin: auto;
 				padding: 1em;
-				color: rgb(var(--gray-dark));
+				color: var(--text);
 			}
 			.title {
 				margin-bottom: 1em;
-				padding: 1em 0;
+				padding-top: 1em;
 				text-align: center;
 				line-height: 1;
 			}
@@ -37,7 +35,7 @@ const { title, description, pubDate, updatedDate } = Astro.props;
 			}
 			.date {
 				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
+				color: var(--muted);
 			}
 			.last-updated-on {
 				font-style: italic;

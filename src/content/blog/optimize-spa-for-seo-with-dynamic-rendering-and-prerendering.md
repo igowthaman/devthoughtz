@@ -26,6 +26,9 @@ Prerendering is another technique where static HTML snapshots of web pages are g
 
 ## Let's Start
 
+![Normal SPA Architecture](../../assets/dynamic-rendering/normal-spa.webp)\
+*Simple SPA App*
+
 **Prerendering Setup**
 
 - **Set up prerendering:** We create a Node.js script that used [Puppeteer](https://pptr.dev/) to set up a headless browser that can render our pages and capture the fully rendered HTML and stored it in an S3 bucket.
@@ -130,6 +133,9 @@ Prerendering is another technique where static HTML snapshots of web pages are g
       callback(null, request);
   };
   ```
+
+![SEO Optimized SPA Architecture](../../assets/dynamic-rendering/seo-optimized-spa.webp)\
+*SEO Optimized SPA App*
 
 That's it. Give some time to index your pages.
 
