@@ -41,6 +41,9 @@ html {
 }
 
 body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100dvh;
 	margin: 0;
 	font-size: 1.125rem;
 	overflow-wrap: anywhere;
@@ -48,6 +51,8 @@ body {
 }
 
 main {
+	flex: 1 0 auto; /* fills short pages, so the footer sits at the bottom */
+	width: 100%;
 	margin-inline: auto;
 	max-width: 100%;
 	padding: 3.375rem 1.125rem;
