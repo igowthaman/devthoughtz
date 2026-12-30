@@ -1,0 +1,75 @@
+---
+import { getPosts } from '../posts';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+	/** The post being read, which is left out of the list */
+	currentId: string;
+}
+
+const { currentId } = Astro.props;
+const posts = (await getPosts()).filter((post) => post.id !== currentId).slice(0, 3);
+---
+
+{
+	posts.length > 0 && (
+		<nav aria-labelledby="more-posts">
+			<h2 id="more-posts">More posts</h2>
+			<ul>
+				{posts.map((post) => (
+					<li>
+						<a href={`/post/${post.id}/`}>{post.data.title}</a>
+						<span class="date">
+							<FormattedDate date={post.data.pubDate} />
+						</span>
+					</li>
+				))}
+			</ul>
+			<a class="all" href="/">All posts</a>
+		</nav>
+	)
+}
+
+<style>
+	nav {
+		/* Lines up with the post text */
+		max-width: calc(720px + 2em);
+		margin: 2rem auto 0;
+		padding: 0 1em;
+	}
+	h2 {
+		margin: 0;
+		padding-top: 2rem;
+		border-top: 1px solid var(--line);
+		font-size: 1.375em;
+	}
+	ul {
+		list-style: none;
+		margin: 0.5rem 0 1rem;
+		padding: 0;
+	}
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0 1.5rem;
+		padding: 0.75rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+	li a {
+		font-weight: 700;
+		text-decoration: none;
+	}
+	li a:hover {
+		color: var(--ink);
+		text-decoration: underline;
+	}
+	.date {
+		color: var(--muted);
+		font-size: 0.8em;
+	}
+	.all {
+		font-size: 0.875em;
+	}
+</style>

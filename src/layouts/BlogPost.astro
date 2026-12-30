@@ -4,10 +4,11 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import MorePosts from '../components/MorePosts.astro';
 
-type Props = CollectionEntry<'blog'>['data'];
+type Props = CollectionEntry<'blog'>['data'] & { id: string };
 
-const { title, description, pubDate, updatedDate } = Astro.props;
+const { id, title, description, pubDate, updatedDate } = Astro.props;
 ---
 
 <html lang="en">
@@ -63,6 +64,7 @@ const { title, description, pubDate, updatedDate } = Astro.props;
 					<slot />
 				</div>
 			</article>
+			<MorePosts currentId={id} />
 		</main>
 		<Footer />
 	</body>
