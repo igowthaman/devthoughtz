@@ -1,0 +1,81 @@
+<button type="button" class="theme-toggle" aria-label="Dark mode" aria-pressed="false">
+	<svg class="moon" viewBox="0 0 24 24" aria-hidden="true" width="26" height="26">
+		<path
+			fill="currentColor"
+			stroke="currentColor"
+			stroke-width="1.5"
+			stroke-linejoin="round"
+			d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+	</svg>
+	<svg class="sun" viewBox="0 0 24 24" aria-hidden="true" width="26" height="26">
+		<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+			<circle cx="12" cy="12" r="4" fill="currentColor"></circle>
+			<path
+				d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"
+			></path>
+		</g>
+	</svg>
+</button>
+
+<style>
+	/* The theme is set by the script in BaseHead, so without JavaScript there is no button */
+	.theme-toggle {
+		display: none;
+		padding: 0.5rem;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		cursor: pointer;
+	}
+	:global([data-theme]) .theme-toggle {
+		display: flex;
+	}
+	:global([data-theme='dark']) .moon,
+	:global([data-theme='light']) .sun {
+		display: none;
+	}
+</style>
+
+<script>
+	const root = document.documentElement;
+	const button = document.querySelector('.theme-toggle')!;
+	const system = matchMedia('(prefers-color-scheme: dark)');
+
+	const show = (theme: string) => {
+		root.dataset.theme = theme;
+		button.setAttribute('aria-pressed', String(theme === 'dark'));
+	};
+	// Fades the whole page at once, or switches instantly where that is
+	// unsupported or the visitor prefers less motion
+	const fadeTo = (theme: string) => {
+		if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			show(theme);
+			return;
+		}
+		document.startViewTransition(() => show(theme));
+	};
+	const saved = () => {
+		try {
+			return localStorage.getItem('theme');
+		} catch {
+			return null;
+		}
+	};
+
+	show(root.dataset.theme ?? 'light');
+
+	button.addEventListener('click', () => {
+		const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+		fadeTo(theme);
+		try {
+			localStorage.setItem('theme', theme);
+		} catch {
+			// Storage is blocked: the choice lasts until the next page
+		}
+	});
+
+	// Keep following the system until the visitor picks a theme
+	system.addEventListener('change', () => {
+		if (!saved()) fadeTo(system.matches ? 'dark' : 'light');
+	});
+</script>

@@ -34,15 +34,18 @@ const posts = await getPosts();
 				padding: 1.5rem;
 				border: 1px solid var(--line);
 				border-radius: 12px;
-				background: #fff;
+				background: var(--surface);
 				color: var(--text);
 				text-decoration: none;
-				transition: 0.2s ease;
 			}
 			.card:hover,
 			.card:focus-visible {
 				border-color: var(--ink);
-				box-shadow: 0 4px 16px rgb(0 0 0 / 10%);
+				/* Only while hovering, so it stays out of the theme fade */
+				transition:
+					border-color 0.2s ease,
+					box-shadow 0.2s ease;
+				box-shadow: 0 4px 16px var(--shadow);
 			}
 			.meta {
 				margin: 0;

@@ -1,5 +1,6 @@
 ---
 import { SITE_TITLE } from '../consts';
+import ThemeToggle from './ThemeToggle.astro';
 ---
 
 <header>
@@ -8,6 +9,7 @@ import { SITE_TITLE } from '../consts';
 			<a href="/">{SITE_TITLE}</a>
 		</h2>
 		<div class="social-links">
+			<ThemeToggle />
 			<a href="https://github.com/igowthaman/devthoughtz" target="_blank" rel="noopener noreferrer">
 				<span class="sr-only">Dev Thoughtz on GitHub</span>
 				<svg viewBox="0 0 16 16" aria-hidden="true" width="28" height="28">
@@ -24,8 +26,8 @@ import { SITE_TITLE } from '../consts';
 	header {
 		margin: 0;
 		padding: 0 1em;
-		background: white;
-		box-shadow: 0 2px 8px rgb(0 0 0 / 5%);
+		background: var(--surface);
+		box-shadow: 0 2px 8px var(--shadow);
 	}
 	h2 {
 		margin: 0;
@@ -54,5 +56,12 @@ import { SITE_TITLE } from '../consts';
 	.social-links,
 	.social-links a {
 		display: flex;
+	}
+	.social-links a {
+		border-bottom: 0;
+	}
+	.social-links {
+		align-items: center;
+		gap: 0.25rem;
 	}
 </style>
