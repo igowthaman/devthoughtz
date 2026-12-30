@@ -2,8 +2,7 @@
 title: 'Fixing SEO on a React SPA Without Migrating to Next.js'
 description: 'Our React SPA was hard for search engines to index, and moving to Next.js was too much work. So we served bots prerendered pages from S3 instead.'
 pubDate: '2026-01-16'
-readTime: '8 min read'
-tags: ['SEO', 'SPA', 'AWS', 'Frontend', 'Architecture']
+tags: ['React', 'SEO', 'Prerendering', 'AWS']
 ---
 
 ## Problem with SPA and SEO

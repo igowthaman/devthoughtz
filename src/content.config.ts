@@ -13,7 +13,6 @@ const blog = defineCollection({
 			// Transform string to Date object
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
-			readTime: z.string().optional(),
 			tags: z.array(z.string()).default([]),
 			// Drafts are visible in `astro dev` but left out of production builds
 			draft: z.boolean().default(false),

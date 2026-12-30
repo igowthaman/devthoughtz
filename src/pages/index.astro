@@ -92,7 +92,6 @@ const posts = await getPosts();
 							<a class="card" href={`/post/${post.id}/`}>
 								<p class="meta">
 									<FormattedDate date={post.data.pubDate} />
-									{post.data.readTime && <span> · {post.data.readTime}</span>}
 								</p>
 								<h2 class="title">{post.data.title}</h2>
 								<p class="description">{post.data.description}</p>

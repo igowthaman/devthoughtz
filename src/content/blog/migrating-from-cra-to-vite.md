@@ -2,8 +2,7 @@
 title: 'Migrating from CRA to Vite: Steps and What Broke'
 description: 'Create React App is deprecated, so I moved a project to Vite. Here are the steps, plus fixes for what broke: JSX in .js files, env variables and global.'
 pubDate: '2026-04-13'
-readTime: '5 min read'
-tags: ['React', 'Vite', 'CRA', 'Frontend', 'Performance', 'Architecture']
+tags: ['React', 'Vite', 'CRA']
 ---
 
 ## Why Migrate?
