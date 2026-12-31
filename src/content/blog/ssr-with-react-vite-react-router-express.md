@@ -7,11 +7,9 @@ tags: ['React', 'SSR', 'Vite', 'Express']
 
 ## Back Story
 
-In an earlier post, I shared how we [fixed SEO on a React SPA using dynamic rendering and prerendering](../optimize-spa-for-seo-with-dynamic-rendering-and-prerendering/). It worked, but it was a workaround: bots got a stored copy of the page, and users still got an empty HTML file that filled in later.
+In my earlier post I described how we went about [fixing the SEO on a React SPA via dynamic rendering and prerendering](../optimize-spa-for-seo-with-dynamic-rendering-and-prerendering/). It worked, but it was a workaround. The bots got a static copy of the page and the users still got the normal SPA version.
 
-The proper fix is server-side rendering (SSR), where everyone gets real HTML in the first response. Moving to a framework like Next.js would have meant rewriting a large part of the app, so I built the SSR setup myself with Vite and Express. If you are still on Create React App, start with [migrating from CRA to Vite](../migrating-from-cra-to-vite/), because everything here depends on Vite.
-
-I have since done this on a large production app too. This post builds the setup on a small sample project, then covers the problems that only showed up at a bigger scale.
+The proper fix would be server side rendering (SSR) where everyone gets real HTML in the first response. Going to a framework like Next.js would have meant a massive re-write so I built our own custom SSR solution using Vite and Express. If you're still on Create React App then you should start by [migrating from CRA to Vite](../migrating-from-cra-to-vite/) as everything we're talking about here is depends on Vite.
 
 ## What We Are Building
 
@@ -34,7 +32,7 @@ Here is how a page loads in each one:
 - **CSR:** Browser → `index.html` with an empty `<div id="root">` → JavaScript bundle → React renders → API call → content appears.
 - **SSR:** Browser → Express → API call → React renders to HTML → content appears → JavaScript bundle → React takes over the existing HTML.
 
-That last step is called **hydration**. React doesn't build the page again. It attaches event handlers to the HTML that is already there, which only works if the browser renders exactly what the server did. Most of the work in SSR is keeping those two in sync.
+That final step is **hydration**. React doesn't re-render the page. It attaches event handlers to the HTML that's already there, and that only works if the browser is rendering precisely what the server rendered. Most of the work in SSR is in keeping those two in step.
 
 The app gets two entry points that share the same `App.js`:
 
@@ -59,11 +57,11 @@ The server needs to know where to put things, so add three comments to `index.ht
 </body>
 ```
 
-They will be replaced with the styles, the rendered HTML and the Redux state. Keep `<!--app-html-->` tight inside the `div`, because extra whitespace there can cause a hydration mismatch.
+They'll be replaced with the styles, the rendered HTML and the Redux state. Keep `<!--app-html-->` as tight as possible inside the `div` as any extra whitespace there can cause a hydration mismatch.
 
 ## Step 2: The Express Server
 
-The server handles two modes. In development, Vite runs inside Express as middleware, so hot reload keeps working. In production, Express serves the built files.
+The server supports two modes. In dev we have Vite running as middleware within Express so hot reload continues to work. In production we have Express serving the built files.
 
 ```javascript
 import fs from "node:fs/promises";
@@ -136,13 +134,13 @@ app.listen(port, () => {
 
 A few details matter here:
 
-- **`appType: "custom"`** stops Vite from serving `index.html` itself, so our own handler can do it.
-- **`extensions: []`** does the same job for `sirv`. Without it, a request for `/` would return the empty `index.html` from the build folder and skip SSR completely.
+- **`appType: "custom"`** stops Vite from serving `index.html` on its own so our own handler can serve it.
+- **`extensions: []`** does the same job for `sirv`. Without it a request for `/` would just return the empty `index.html` from the build folder and completely skip SSR.
 - **`ssrLoadModule`** compiles and runs the server entry on the fly in development.
 
 ## Step 3: The Same Routes on Both Sides
 
-`BrowserRouter` reads the URL from the browser's address bar, which doesn't exist on the server. React Router has `StaticRouter` for this: you give it a URL and it renders the matching route.
+`BrowserRouter` reads the URL off the browser's address bar (which of course doesn't exist on the server). React Router has a `StaticRouter` for this: you give it a URL and it renders the matching route.
 
 The good news is that `App.js` doesn't change at all, as long as the router stays outside it:
 
@@ -158,17 +156,17 @@ The good news is that `App.js` doesn't change at all, as long as the router stay
 </StaticRouter>
 ```
 
-Pass the full path, including the leading slash. My first version removed it, so `/explore` became `explore`. No route matched, and every page except the home page came back blank from the server. It was easy to miss, because the browser then rendered the page correctly.
+Pass the full path including the leading slash. My first version didn't have it so `/explore` became `explore`. No route matched and every page apart from the home page came back blank from the server. It was very easy to miss as the browser then correctly rendered the page.
 
 ## Step 4: Fetching Data Before Rendering
 
-This is the hardest part. `renderToString` is synchronous: it renders once and returns. It doesn't wait for promises, and `useEffect` and `componentDidMount` never run on the server. So a component that fetches its data in an effect will only ever render its loading state.
+This is the tricky bit. `renderToString` is synchronous. It renders once and then returns. It doesn't wait for promises and `useEffect` / `componentDidMount` will never run on the server. So a component which is fetching its data in an effect will only ever render its loading state.
 
 The solution is to **render twice**:
 
-1. Render the app once, only to find out which API calls it needs.
-2. Run those calls and put the results in Redux.
-3. Render again. This time the data is there.
+1. Render the app once and then just work out which API calls it's going to need.
+2. Run those calls and get the results into Redux.
+3. Render again. The data is there this time.
 
 To collect the calls, I used a React context that holds a function:
 
@@ -218,9 +216,9 @@ const HomePage = () => {
 };
 ```
 
-The effect is still needed. It covers people who reach the page by clicking a link inside the app, and it is a second chance if the API call failed on the server.
+The effect is still required. It's for people who get to the page via a link within the app and is a second chance if the API call fails on the server side.
 
-The data has to live in Redux, not in component state. Component state is thrown away between the two renders, but the store survives.
+The data has to live in Redux not in component state. Component state gets discarded between the two renders, the store doesn't.
 
 ## Step 5: The Server Entry
 
@@ -268,15 +266,15 @@ export async function render(url) {
 }
 ```
 
-**Create the store and the style cache inside `render`**, never at the top of the file. A Node server handles many users in one process, so a shared store could show one person's data to someone else.
+**Create the store and the style cache inside `render`**, not at the top of the file. A Node server will be handling many users in a single process so a shared store could potentially serve one user's data to another.
 
-`Promise.allSettled` is also deliberate. If one API fails, the page still renders with whatever did load.
+`Promise.allSettled` is also intentional. If one API fails then the page still renders with whatever did load.
 
-The Emotion part is for MUI. Its styles are generated while rendering, so without this step the page would appear unstyled until the JavaScript loads. We collect the styles that were used and send them in the `<head>`.
+The Emotion part is for MUI. The styles are generated on render so without that step the page would be completely unstyled until the JS has loaded. We collect the styles that were used and then send them in the `<head>`.
 
 ## Step 6: Hydrating in the Browser
 
-The browser must start with the same data as the server, or its first render won't match. That is why the server writes the Redux state into the page. The client entry picks it up:
+The browser has to start off with the same data as the server, otherwise its first render won't match. That's why the server writes the Redux state into the page. The client entry picks it up:
 
 ```javascript
 // entry-client.js
@@ -300,15 +298,15 @@ ReactDOM.hydrateRoot(
 );
 ```
 
-There are two changes from a normal React app: `hydrateRoot` instead of `createRoot`, and a store that starts with the server's data. The Emotion cache needs the same `key` on both sides so it can reuse the styles that are already there.
+There are two changes from a normal React app: `hydrateRoot` instead of `createRoot`, and a store that starts with the server's data. The Emotion cache needs the same `key` on both sides so that it can reuse the styles that are already there.
 
 ### Be careful with that state
 
-It is tempting to write `JSON.stringify(state)` straight into the script tag. I did that at first, and it is a security hole. If any text from your API contains `</script>`, the browser ends the script there and treats whatever follows as HTML, so someone could run their own code on your page.
+It's very tempting to just stick `JSON.stringify(state)` straight into the script tag. I did that initially and it's a security hole. If any of the text from your API contains `</script>` the browser will terminate the script there and treat everything that comes after as HTML. That means someone could inject their own code onto your page.
 
-Escaping `<` as `\u003c` closes the hole, and the browser still reads the same value. That is what `serializeState` does in the server code.
+Escaping `<` as `\u003c` closes the hole and the browser still sees the same value. That's what `serializeState` does in the server code.
 
-There is a quieter bug next to it. In `template.replace("<!--app-html-->", html)`, characters like `$&` inside `html` have a special meaning, so a price or a game title can corrupt the page. Passing a function, `() => html`, avoids it.
+There's a slightly quieter bug next to it. In the `template.replace("<!--app-html-->", html)` bit, characters like `$&` inside the `html` have a special meaning so a price or a game title could corrupt the page. Passing a function `() => html` gets around that.
 
 ## Step 7: Build and Run
 
@@ -324,7 +322,7 @@ SSR needs two builds, one for the browser and one for Node:
 }
 ```
 
-To check that it works, don't trust the browser, because it will fix a broken server render for you. Look at the raw HTML instead:
+To verify it works, don't trust the browser as it will simply fix the broken server render for you. Look at the raw HTML instead:
 
 ```bash
 npm run build
@@ -334,7 +332,7 @@ npm run preview
 curl http://localhost:3000
 ```
 
-If your content is in the output, SSR is working. Also check the browser console for hydration warnings, and test the production build as well as development. They can fail in different ways, as the next section shows.
+If your content is in the output then SSR is working. Also check the browser console for hydration warnings and test both the production and development builds as they can fail in different ways (as the next section illustrates).
 
 ## What Broke: Packages
 
@@ -346,7 +344,7 @@ Error [ERR_UNSUPPORTED_DIR_IMPORT]: Directory import
 resolving ES modules
 ```
 
-By default, Vite doesn't bundle packages into the server build. Node loads them from `node_modules`, and Node is much stricter about imports than a bundler. `ssr.noExternal` tells Vite to bundle the ones that can't cope:
+By default Vite doesn't bundle the packages into the server build. Node loads them from `node_modules` and Node is far more strict about imports than a bundler. `ssr.noExternal` tells Vite to bundle the ones that can't cope:
 
 ```javascript
 // vite.config.js
@@ -357,7 +355,7 @@ export default defineConfig(({ command }) => ({
 }));
 ```
 
-I limited it to the build because the same setting broke development with `require is not defined`.
+I limited it to the build as the same setting broke development (`require is not defined`).
 
 You may also see this with older CommonJS packages:
 
@@ -366,21 +364,21 @@ SyntaxError: Named export 'uniqWith' not found. The requested module
 'lodash' is a CommonJS module
 ```
 
-The best fix is an ES module version of the package, such as `lodash-es`. If there isn't one, try `noExternal` for that package too. The one that fails isn't always one you installed, it can be a dependency of a dependency, so read the path in the error.
+The best bet is an ES module version of the package (e.g. `lodash-es`). If there isn't one, try `noExternal` on that package as well. The one that fails isn't necessarily one that you've installed - it could be a dependency of a dependency so you need to look at the full path in the error.
 
-Keep Vite up to date as well. On 8.0.0, the browser build dropped an export that MUI needs, and hydration failed with `is not a function`. Updating to a newer Vite 8 release fixed it.
+Keep Vite updated as well. On 8.0.0 the browser build dropped an export that MUI requires and we were getting hydration errors with `is not a function`. Upgrading to a more recent Vite 8 version sorted that.
 
 ## What Changes in a Bigger App
 
-The sample project has one Redux slice and three pages. These are the problems I met when doing the same thing on a large production app.
+The sample project has one Redux slice and three pages. These are the problems I encountered when doing the same thing on a fairly large production app.
 
 ### Cookies instead of localStorage
 
-The server can't read `localStorage`. If the login token or saved preferences live there, the server renders everyone as logged out, and the page changes after hydration. We moved what the server needs into cookies, which are sent with every request. The [universal-cookie](https://www.npmjs.com/package/universal-cookie) package gives you one API for both sides, and `redux-persist` can save to cookies if you write a small storage adapter for it.
+The server can't read from `localStorage`. If the login token or the saved preferences are stored there then the server will effectively log everyone out and the page will change after hydration. We've moved what the server needs into cookies (which are sent with every request). We use the [universal-cookie](https://www.npmjs.com/package/universal-cookie) package which gives you a single API on both the client and the server. You can then use `redux-persist` to save to cookies if you write a small storage adapter for it.
 
 ### A separate context for every request
 
-Code deep inside the app may need the current request, for example to read a cookie before calling an API. Passing it through every layer isn't practical, and a global variable would mix up users. Node's [AsyncLocalStorage](https://nodejs.org/api/async_context.html) solves this:
+Code deep inside the app may well need the current request (e.g. to read a cookie before calling an API). It's not practical to pass it through every layer and a global variable would be a nightmare as it could mix up users. Node's [AsyncLocalStorage](https://nodejs.org/api/async_context.html) solves this:
 
 ```javascript
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -394,36 +392,36 @@ const result = await requestContext.run({ req, res }, () => render(url));
 const { req } = requestContext.getStore();
 ```
 
-It only exists in Node, so keep the import out of the browser bundle or replace it with an empty version there.
+It only exists in Node so either keep the import out of the browser bundle or replace it with an empty version in the browser bundle.
 
 ### Screen size
 
-The server doesn't know how wide the screen is, so anything based on `window.innerWidth` breaks. CSS media queries are the best answer, because the same HTML then works on every screen.
+The server has no idea how wide the screen is so anything that's based on `window.innerWidth` is going to break. CSS media queries are the way to go in that case as the same HTML then works across every screen.
 
-Where that wasn't possible, we guessed the device from the user agent and gave the library a fixed width: 767px for phones, 1023px for tablets and 1024px for everything else. `react-responsive` accepts this through its context, and MUI's `useMediaQuery` has an `ssrMatchMedia` option.
+Where that wasn't possible we just guessed the device from the user agent and gave the library a fixed width (767px for phones, 1023px for tablets and 1024px for everything else). `react-responsive` takes that in via its context and MUI's `useMediaQuery` has an `ssrMatchMedia` option.
 
-We also had a long list that used `react-virtualized`, which measures the window. We replaced it with normal rendering plus an `IntersectionObserver` that loads more cards as you scroll.
+We also had a rather long list that was using `react-virtualized` which was measuring the window. We've replaced that with standard rendering and an `IntersectionObserver` which will then load more cards as you scroll.
 
 ### Lazy-loaded components
 
-`renderToString` doesn't wait for `React.lazy`. It sends the `Suspense` fallback, so users and bots get a spinner instead of the content. We used [react-lazy-with-preload](https://www.npmjs.com/package/react-lazy-with-preload) and loaded all the lazy components before the server rendered its first page. The browser has to preload the ones on the current page too, before it hydrates, or the fallback can replace the content that was already there.
+`renderToString` doesn't wait for `React.lazy`. It just sends the `Suspense` fallback so you get a spinner for users and bots rather than the content. We've used [react-lazy-with-preload](https://www.npmjs.com/package/react-lazy-with-preload) and have preloaded all the lazy components before the server even renders its first page. The browser also has to preload the ones on the current page prior to hydrating, otherwise the fallback will end up replacing the content that was already there.
 
-Stylesheets that belong to lazy components need the same care. We read Vite's build manifest and added a `<link>` for each one, so the page didn't appear unstyled first.
+Stylesheets for lazy loaded components require the same attention. We've read the Vite build manifest and added a `<link>` for each of them so the page didn't look completely unstyled on first load.
 
 ### Browser-only code
 
-Analytics, maps and some third-party widgets need a real browser. Import them dynamically inside `useEffect`, which never runs on the server.
+Analytics, maps and a few of the third party widgets require a real browser. Import them dynamically inside a `useEffect` which of course doesn't run on the server.
 
 ### You don't need SSR everywhere
 
-SSR costs server time and adds complexity. We only turned it on for the pages that search engines care about and left the rest as a normal SPA. Pages behind a login usually gain very little from it.
+SSR costs server time and adds complexity. We only turned it on for the pages that search engines actually care about and left the rest as a normal SPA. Pages that are behind a login generally don't get much benefit from it.
 
 ## What Is Left
 
-In the sample project, only the home page loads its data on the server. The explore and game pages still fetch in `componentDidMount`, so the server sends their layout and the browser fills in the rest. Moving their data into Redux and registering it with `withFetchContext` would complete them.
+In the sample project only the home page loads its data on the server. The explore and game pages still do their data fetching in `componentDidMount` so the server just sends them the layout and the browser fills in the rest. The explore and game pages would load on the server too if you moved their data into Redux and registered it with `withFetchContext`.
 
 ## Conclusion
 
-The core of custom SSR is smaller than I expected: an Express server, two entry files and a way to load data before rendering. The hard part is everything around it, such as packages that assume a browser, state that has to match on both sides, and builds that behave differently from development.
+The guts of custom SSR are actually pretty minimal really: an Express server, two entry points and a way of loading the data prior to rendering. The tricky bit is everything else around it really (packages that assume you're in a browser, state that has to be in sync on both sides, builds that behave differently in dev etc).
 
-For a new project, I would choose a framework that has already solved these problems. For a large existing app, this let us add SSR one page at a time without a rewrite, and I now understand what those frameworks are doing for me.
+For a new project I'd go with a framework that's already solved those issues. For a large existing app we can add SSR one page at a time without a full rewrite and I now fully understand what those frameworks are actually doing for us.
