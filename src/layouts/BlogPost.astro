@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import MorePosts from '../components/MorePosts.astro';
+import PostFeedback from '../components/PostFeedback.astro';
 
 type Props = CollectionEntry<'blog'>['data'] & { id: string };
 
@@ -64,6 +65,7 @@ const { id, title, description, pubDate, updatedDate } = Astro.props;
 					<slot />
 				</div>
 			</article>
+			<PostFeedback id={id} title={title} />
 			<MorePosts currentId={id} />
 		</main>
 		<Footer />

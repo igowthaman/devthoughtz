@@ -1,5 +1,5 @@
 ---
-import { SITE_TITLE } from '../consts';
+import { CONTACT_EMAIL, SITE_TITLE } from '../consts';
 
 const today = new Date();
 ---
@@ -29,7 +29,7 @@ const today = new Date();
 				></path>
 			</svg>
 		</a>
-		<a href="mailto:gowthamanks17@gmail.com">
+		<a href={`mailto:${CONTACT_EMAIL}`}>
 			<span class="sr-only">Email</span>
 			<svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="24">
 				<path

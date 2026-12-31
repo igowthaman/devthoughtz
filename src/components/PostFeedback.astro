@@ -1,0 +1,42 @@
+---
+import { CONTACT_EMAIL, REPO_URL } from '../consts';
+
+interface Props {
+	id: string;
+	title: string;
+}
+
+const { id, title } = Astro.props;
+const postUrl = new URL(`/post/${id}/`, Astro.site).href;
+
+const issueUrl = (prefix: string, prompt: string) =>
+	`${REPO_URL}/issues/new?title=${encodeURIComponent(`${prefix}: ${title}`)}` +
+	`&body=${encodeURIComponent(`Post: ${postUrl}\n\n${prompt}\n\n`)}`;
+
+const reportUrl = issueUrl('Problem', "What's wrong, and where in the post?");
+const suggestUrl = issueUrl('Suggestion', 'What would you add or change?');
+const emailUrl = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Feedback: ${title}`)}&body=${encodeURIComponent(`Post: ${postUrl}\r\n\r\n`)}`;
+---
+
+<aside aria-label="Post feedback">
+	<p>
+		Found a mistake or have an idea?{' '}
+		<a href={reportUrl} target="_blank" rel="noopener noreferrer">Report a problem</a> or{' '}
+		<a href={suggestUrl} target="_blank" rel="noopener noreferrer">make a suggestion</a> on GitHub.
+		No GitHub account? <a href={emailUrl}>Email me</a>.
+	</p>
+</aside>
+
+<style>
+	aside {
+		/* Lines up with the post text */
+		max-width: calc(720px + 2em);
+		margin: 1rem auto 0;
+		padding: 0 1em;
+	}
+	p {
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.875em;
+	}
+</style>
